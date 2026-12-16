@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cao Door & Window - Hệ Cửa Thông Minh Xingfa & Gỗ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. HEADER BANNER -->
+  <header class="header-banner">
+    <div>
+      <div class="header-title-row">
+        <span class="brand-badge">CAO DOOR &amp; WINDOW</span>
+        <h1 class="header-title">🚪 Hệ Cửa Thông Minh Xingfa &amp; Gỗ (SketchUp 3D)</h1>
+      </div>
+      <p class="header-subtitle">
+        Tự động hóa thiết kế nhôm Xingfa Hệ 55/93/63 &amp; Gỗ • Liền khối không nét thừa • Tự đục thủng tường (Auto Cut Opening)
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" id="btnToggleWindowSize" title="Thu nhỏ hoặc mở rộng cửa sổ để dễ quan sát màn hình SketchUp">🗗 Thu Nhỏ / Mở Rộng</button>
+      <button class="btn-secondary" id="btnExportBim">📊 BIM</button>
+    </div>
+  </header>
+
+  <!-- BANNER BÁO HIỆU CÔNG CỤ ĐANG CHẠY (GIÚP NGƯỜI DÙNG BIẾT ĐANG Ở CHẾ ĐỘ VẼ) -->
+  <div class="active-tool-banner" id="activeToolBanner" style="display: none;">
+    <span class="banner-icon">🎯</span>
+    <span class="banner-text" id="activeToolText">ĐANG Ở CHẾ ĐỘ VẼ: Hãy bấm chuột lên mặt tường trong SketchUp để dựng cửa!</span>
+    <button class="banner-btn-exit" id="btnExitTool">Đóng Chế Độ Vẽ</button>
+  </div>
+
+  <!-- 2. MAIN WORKSPACE (3 CỘT) -->
+  <main class="workspace">
+
+    <!-- CỘT 1: THƯ VIỆN MẪU CỬA (> 30 MẪU) -->
+    <section class="panel-templates">
+      <div class="panel-header-title">THƯ VIỆN MẪU DỰNG SẴN (> 30 MẪU)</div>
+      
+      <!-- Tabs Danh mục -->
+      <div class="tabs-category">
+        <button class="tab-btn active" data-cat="CuaDi">🚪 Cửa Đi</button>
+        <button class="tab-btn" data-cat="CuaSo">🪟 Cửa Sổ</button>
+        <button class="tab-btn" data-cat="CuaDiVom">🏛️ Vòm Đi</button>
+        <button class="tab-btn" data-cat="CuaSoVom">🏛️ Vòm Sổ</button>
+        <button class="tab-btn" data-cat="BoGocR">🔘 Bo Góc R</button>
+      </div>
+
+      <!-- Danh sách card mẫu cửa cuộn -->
+      <div class="template-list" id="templateList">
+        <!-- Render động từ app.js -->
+      </div>
+    </section>
+
+    <!-- CỘT 2: LIVE VECTOR PREVIEW CANVAS & MÔ PHỎNG GÓC MỞ -->
+    <section class="panel-preview">
+      <div class="preview-top-bar">
+        <span class="panel-header-title" style="margin-bottom:0;">MẶT ĐỨNG VECTOR THỜI GIAN THỰC (LIVE PREVIEW)</span>
+        <span class="preview-info-text" id="txtPreviewInfo">Kích thước: 900 × 2200 mm • Nhôm Xingfa 55</span>
+      </div>
+
+      <!-- Thanh Tinh Chỉnh Nhanh -->
+      <div class="quick-adjust-bar">
+        <div class="quick-group">
+          <span>📐 Tinh chỉnh:</span>
+          <span>Rộng W:</span>
+          <button class="btn-mini" id="btnQuickWMinus">-50</button>
+          <button class="btn-mini" id="btnQuickWPlus">+50</button>
+          <span style="margin-left: 6px;">Cao H:</span>
+          <button class="btn-mini" id="btnQuickHMinus">-50</button>
+          <button class="btn-mini" id="btnQuickHPlus">+50</button>
+        </div>
+        <div class="quick-group">
+          <button class="btn-mini btn-pill-blue" id="btnToggleMullion">➕ Thêm Đố Ngang</button>
+          <button class="btn-mini btn-pill-amber" id="btnTogglePano">🔲 Bật Pano Dưới</button>
+        </div>
+      </div>
+
+      <!-- Vùng Canvas Vẽ Mặt Đứng Vector SVG -->
+      <div class="canvas-container">
+        <svg id="svgCanvas" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+
+    </section>
+
+    <!-- CỘT 3: BẢNG THÔNG SỐ CHI TIẾT & TÙY CHỌN -->
+    <section class="panel-config">
+      
+      <!-- Preset Phong thủy Lỗ Ban -->
+      <div class="config-section-title">CẤU HÌNH PRESET &amp; PHONG THỦY LỖ BAN</div>
+      <div class="form-group">
+        <select class="form-control" id="cboPresets"></select>
+      </div>
+      <div class="row-2col" style="margin-bottom: 8px;">
+        <button class="btn-secondary" id="btnSavePreset" style="font-size:11px;">💾 Lưu Preset</button>
+        <button class="btn-secondary" id="btnResetDefault" style="font-size:11px; color:#64748B;">↺ Mặc Định</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- MỤC 1: KÍCH THƯỚC HÌNH HỌC (MM) -->
+      <div class="config-section-title">1. KÍCH THƯỚC PHỦ BÌ (MM)</div>
+      <div class="row-2col">
+        <div class="form-group">
+          <label class="form-label">
+            Rộng W (mm):
+            <button class="btn-measure" id="btnMeasureW" title="Lấy kích thước từ mô hình SketchUp">📏 Đo</button>
+          </label>
+          <input type="number" class="form-control" id="numWidth" value="900" step="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            Cao H (mm):
+            <button class="btn-measure" id="btnMeasureH" title="Lấy kích thước từ mô hình SketchUp">📏 Đo</button>
+          </label>
+          <input type="number" class="form-control" id="numHeight" value="2200" step="10">
+        </div>
+      </div>
+
+      <div class="row-2col">
+        <div class="form-group">
+          <label class="form-label">Cao Bậu Sill (mm):</label>
+          <input type="number" class="form-control" id="numSill" value="0" step="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mã Cửa (Mark):</label>
+          <input type="text" class="form-control" id="txtMark" value="D1" style="font-weight: bold;">
+        </div>
+      </div>
+
+      <!-- Vách Fix trên -->
+      <div class="sub-card">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkTopFix">
+          <span>Có vách Fix trên</span>
+        </label>
+        <div class="form-group" id="groupTopFixH" style="display: none; margin-top: 4px; margin-left: 20px;">
+          <label class="form-label">Chiều Cao Vách Fix Trên (mm):</label>
+          <input type="number" class="form-control" id="numTopFixH" value="400" step="10">
+        </div>
+      </div>
+
+      <!-- Bo Góc R (Hình 3) / Vòm Cong -->
+      <div class="sub-card" id="groupCornerRadiusCard">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkCornerRadius">
+          <span>Bo góc đỉnh R (Cửa vòm / bo góc Hình 3)</span>
+        </label>
+        <div class="form-group" id="groupCornerRadius" style="display: none; margin-top: 6px; margin-left: 20px;">
+          <div class="row-2col">
+            <div>
+              <label class="form-label">Bán Kính Bo Góc R (mm):</label>
+              <input type="number" class="form-control" id="numCornerRadius" min="50" max="2000" value="250" step="10">
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn-secondary" id="btnRadiusMax" style="width:100%; height:32px; font-size:11px;" title="Đặt R = W/2 để tạo vòm bán nguyệt tròn đầy">R = W/2 (Vòm)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- MỤC 2: TÙY CHỈNH KÍCH THƯỚC KHUNG BAO & CÁNH TRONG -->
+      <div class="highlight-box">
+        <div class="highlight-box-title">
+          <span>📐 2. TIẾT DIỆN KHUNG BAO &amp; KHUNG CỬA TRONG</span>
+        </div>
+        
+        <!-- Khung bao ngoài -->
+        <div style="font-weight: 600; font-size: 11px; color: #0284C7; margin-bottom: 4px;">• Khung Bao Ngoài (Outer Frame):</div>
+        <div class="row-2col">
+          <div class="form-group">
+            <label class="form-label">Bản Rộng Khung (mm):</label>
+            <input type="number" class="form-control" id="numFrameW" value="55" step="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Độ Sâu/Dày Khung (mm):</label>
+            <input type="number" class="form-control" id="numFrameD" value="66" step="1">
+          </div>
+        </div>
+
+        <!-- Khung cánh trong -->
+        <div style="font-weight: 600; font-size: 11px; color: #0284C7; margin: 4px 0;">• Khung Cửa Trong / Cánh (Sash Frame):</div>
+        <div class="row-2col">
+          <div class="form-group">
+            <label class="form-label">Bản Rộng Cánh (mm):</label>
+            <input type="number" class="form-control" id="numSashW" value="87" step="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Độ Sâu/Dày Cánh (mm):</label>
+            <input type="number" class="form-control" id="numSashD" value="45" step="1">
+          </div>
+        </div>
+
+        <!-- Khoảng lùi tường / Inset -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label class="form-label" title="Khoảng thụt lùi của khung cửa so với mặt ngoài tường">Khoảng Lùi Tường / Inset (mm):</label>
+          <input type="number" class="form-control" id="numWallInset" min="0" max="300" value="0" step="10" placeholder="0 = Khớp mặt tường">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- MỤC 3: TÙY CHỌN ĐỐ & PANO -->
+      <div class="config-section-title">3. TÙY CHỌN ĐỐ CỬA &amp; PANO ĐẶC</div>
+      <div class="row-2col">
+        <div class="form-group">
+          <label class="form-label">Số Đố Ngang:</label>
+          <select class="form-control" id="cboHMullions">
+            <option value="0">0 (Kính liền)</option>
+            <option value="1">1 đố ngang</option>
+            <option value="2">2 đố ngang</option>
+            <option value="3">3 đố ngang</option>
+            <option value="4">4 đố ngang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số Đố Dọc:</label>
+          <select class="form-control" id="cboVMullions">
+            <option value="0">0 (Không đố)</option>
+            <option value="1">1 đố dọc</option>
+            <option value="2">2 đố dọc</option>
+            <option value="3">3 đố dọc</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Bản Rộng Đố Cửa (mm):</label>
+        <input type="number" class="form-control" id="numMullionW" value="40" step="5">
+      </div>
+
+      <div class="sub-card">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkLowerPano">
+          <span>🔲 Pano đặc phần dưới (lá sách / nhôm / gỗ)</span>
+        </label>
+        <div class="form-group" id="groupPanoH" style="display: none; margin-top: 4px; margin-left: 20px;">
+          <label class="form-label">Chiều Cao Pano Dưới (mm):</label>
+          <input type="number" class="form-control" id="numLowerPanoH" value="800" step="10">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- MỤC 4: TÙY CHỌN THI CÔNG & ĐỤC THỦNG TƯỜNG (DBUR_WINDOWS) -->
+      <div class="config-section-title">4. PHƯƠNG THỨC MÔ HÌNH HÓA VÀO TƯỜNG</div>
+      <div class="sub-card highlight-subcard">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkCutWall" checked>
+          <span style="font-weight: 700; color: #0284C7;">🧱 Tự động đục thủng tường (Wall Cut / Punch Hole)</span>
+        </label>
+        <p style="font-size: 11px; color: #64748B; margin: 4px 0 0 24px; line-height: 1.4;">
+          Tự động khoét lỗ mở xuyên qua 2 mặt tường, khớp 100% kích thước khung bao như công cụ chuyên nghiệp.
+        </p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- MỤC 5: VẬT LIỆU & PROFILE -->
+      <div class="config-section-title">5. MÀU SẮC &amp; VẬT LIỆU</div>
+      <div class="form-group">
+        <label class="form-label">Màu Sơn Khung Nhôm / Gỗ:</label>
+        <select class="form-control" id="cboColor">
+          <option value="Grey" data-hex="#4A4F55">Ghi xám sần (Xingfa Quảng Đông)</option>
+          <option value="Bronze" data-hex="#5C4033">Nâu cafe ánh kim</option>
+          <option value="White" data-hex="#F0F3F4">Trắng sứ bóng</option>
+          <option value="Black" data-hex="#1A1A1A">Đen tuyền Anodized</option>
+          <option value="Woodgrain" data-hex="#8B5A2B">Vân gỗ cao cấp</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Vật Liệu Kính:</label>
+        <select class="form-control" id="cboGlass">
+          <option value="Laminated_838">Kính dán an toàn 8.38mm</option>
+          <option value="Laminated_638">Kính dán an toàn 6.38mm</option>
+          <option value="Tempered_8mm">Kính cường lực 8mm</option>
+          <option value="Tempered_10mm">Kính cường lực 10mm</option>
+          <option value="Frosted_838">Kính dán mờ cát (Frosted)</option>
+          <option value="Insulated_595">Kính hộp cách âm cách nhiệt 5-9-5mm</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Profile Nhôm / Hệ Cửa:</label>
+        <select class="form-control" id="cboSystem">
+          <option value="Xingfa55">Nhôm Xingfa Hệ 55 (Mở quay / Hất)</option>
+          <option value="Xingfa93">Nhôm Xingfa Hệ 93 (Cửa lùa trượt 2-3 ray)</option>
+          <option value="Xingfa63">Nhôm Xingfa Hệ 63 (Cửa xếp trượt)</option>
+          <option value="CuaGo">Cửa Gỗ Tự Nhiên / Công Nghiệp</option>
+        </select>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 3. BOTTOM ACTION BAR: CÁC NÚT VẼ ĐA DẠNG (NAMO & DBUR_WINDOWS) -->
+  <footer class="action-bar">
+    <div class="guide-text-row">
+      <span class="guide-tag">💡 Hướng dẫn:</span>
+      <span class="guide-desc" id="txtStatusGuide">
+        Chọn mẫu cửa ➔ bấm 'Quét Vùng Rectang' để quét 2 điểm, hoặc 'Đặt Cửa (1 Click)' để đặt theo kích thước W×H.
+      </span>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-close" id="btnClose">Đóng</button>
+      <button class="btn-action-outline" id="btnDrawImmediate" title="Tạo cửa 3D trực tiếp ngay lập tức vào mô hình (khớp theo Mặt Phẳng đang chọn hoặc đặt tại gốc tọa độ [0,0,0])">
+        <span>⚡ Tạo Cửa Trực Tiếp</span>
+      </button>
+      <button class="btn-action-outline" id="btnDrawFromFace" title="Tạo cửa tự động khớp vào Mặt Phẳng (Face) đang chọn trong SketchUp">
+        <span>📐 Vẽ Theo Mặt Chọn</span>
+      </button>
+      <button class="btn-action-blue" id="btnPlaceOneClick" title="Đặt cửa 1 click trực tiếp lên tường theo kích thước W x H đang chọn">
+        <span>📍 Đặt Cửa (1 Click W×H)</span>
+      </button>
+      <button class="btn-action-green" id="btnExportToRevit" title="Dọn rác, làm mịn & Xuất cửa sang Revit (Paste Door/Window/Generic)">
+        <span>⚡ Xuất Sang Revit</span>
+      </button>
+      <button class="btn-draw-rect" id="btnDrawRectangle" title="Quét 2 điểm góc như công cụ Rectangle để dựng cửa 3D">
+        <span>🚀 Quét Vùng Rectang (2 Điểm)</span>
+      </button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
